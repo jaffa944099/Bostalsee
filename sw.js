@@ -1,8 +1,8 @@
 'use strict';
 const prefix='winter-miles-';
-const cacheName=prefix+'v3';
+const cacheName=prefix+'v4';
 const pages=['./','./index.html','./plan.html'];
-const app=['./planner.js?v=3','./planner.css?v=3','./itinerary.json?v=3'];
+const app=['./planner.js?v=4','./planner.css?v=4','./itinerary.json?v=4'];
 const assets=['./mark.svg','./lake.svg','./fonts/DMSans_400Regular.woff','./fonts/DMSans_700Bold.woff','./fonts/Fraunces_700Bold.woff'];
 const absolute=path=>new URL(path,self.registration.scope).href;
 const core=[...pages,...app,...assets].map(absolute);

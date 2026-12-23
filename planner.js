@@ -51,7 +51,7 @@ async function openBox(key,s){
   return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:enc.encode('WinterMiles-v1')},key,buf.slice(12))));
 }
 async function authorize(code){
-  const resp=await fetch('./itinerary.json?v=3',{cache:'no-cache'});
+  const resp=await fetch('./itinerary.json?v=4',{cache:'no-cache'});
   if(!resp.ok)throw Error('load');
   const data=await resp.json();
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
@@ -192,7 +192,7 @@ function sideCard(){
     <section class="note"><div class="topline">${icon('spark')}<h3>${h(trip.days[activeDay].tip)}</h3></div><p>${h(trip.days[activeDay].more)}</p></section>
     <section class="card side"><div class="topline">${icon('home')}<h3>${activeDay===5?'Journey ends':'Tonight'}</h3></div>
       <p>${h(trip.days[activeDay].stop)}</p>
-      ${activeDay<4?link(['Park map',trip.map])+link(['My booking',trip.booking]):''}</section></aside>`
+      ${activeDay<4?link(['Park map',trip.map])+link(['My booking',trip.booking]):trip.days[activeDay].stopLink?link(trip.days[activeDay].stopLink):''}</section></aside>`
 }
 function renderPlan(){
   const d=trip.days[activeDay];
@@ -255,7 +255,7 @@ function renderPark(){
   $('view').innerHTML=`<div class="pageTitle"><div class="kicker">${icon('home')} ${h(trip.park)}</div>
   <h1>Park essentials</h1><p>${h(trip.essentialTitle)}</p></div>
   <div class="columns parkLayout"><div class="card facts">${trip.essentials.map(([ic,title,copy,actions])=>`<section class="fact"><div class="topline">${icon(ic)}<h2>${h(title)}</h2></div><p>${h(copy)}</p><div class="links">${actions.map(l=>link(l)).join('')}</div></section>`).join('')}</div>
-  <aside><section class="card side"><div class="topline">${icon('pool')}<h3>${h(trip.poolName)}</h3></div><table><tbody>${trip.pool.map((a,i)=>`<tr><th>${h(trip.days[i].dow)} ${trip.days[i].num} ${h(trip.days[i].abbr)}</th><td>${h(a)}</td></tr>`).join('')}</tbody></table>
+  <aside><section class="card side"><div class="topline">${icon('pool')}<h3>${h(trip.poolName)} hours</h3></div><table><tbody>${trip.pool.map((a,i)=>`<tr><th>${h(trip.days[i].dow)} ${trip.days[i].num} ${h(trip.days[i].abbr)}</th><td>${h(a)}</td></tr>`).join('')}</tbody></table>
   <p>${h(trip.poolNote)}</p>
   ${link(trip.essentials[1][3][0])}</section>
   <div class="note"><div class="topline">${icon('clock')}<h3>Before you book</h3></div><p>Times are local. Plans are suggestions. Verify activity slots, prices and changes in the park app.</p>${link([trip.account,trip.booking])}</div></aside></div>`;
