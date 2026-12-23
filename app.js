@@ -51,7 +51,7 @@ async function openBox(key,s){
   return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:enc.encode('WinterMiles-v1')},key,buf.slice(12))));
 }
 async function authorize(code){
-  const resp=await fetch('./trip.json',{cache:'no-cache'});
+  const resp=await fetch('./itinerary.json?v=3',{cache:'no-cache'});
   if(!resp.ok)throw Error('load');
   const data=await resp.json();
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
@@ -200,7 +200,10 @@ function renderPlan(){
   <section class="hero"><div>
     <div class="heroDate">${icon('calendar')} ${h(trip.dates)}</div>
     <h1>${trip.heading.map(h).join('<br>')}</h1>
-    <div class="meta">${icon('people')} ${trip.numbers.map(h).join(' <i></i> ')}</div>
+    <div class="tripParty">
+      <div class="meta">${icon('people')} <strong>${h(familyName(1))} &amp; ${h(familyName(2))}</strong></div>
+      <div class="meta tripCounts"><i></i> ${trip.numbers.slice(1).map(h).join(' <i></i> ')}</div>
+    </div>
   </div></section>
   <div class="days" role="group" aria-label="Select trip day">
     ${trip.days.map((x,i)=>`<button class="day" data-day="${i}" aria-label="${h(x.dow)} ${x.num} ${h(x.month)}, ${h(x.place)}" aria-pressed="${activeDay===i}"><span>${h(x.dow)}<em> ${x.num} ${h(x.abbr)}</em></span><b>${x.num}</b><strong>${h(x.place)}</strong></button>`).join('')}
@@ -229,7 +232,7 @@ function renderPlan(){
 function renderPacking(){
   const mine=selected===acc.family;
   $('view').innerHTML=`
-    <div class="pageTitle"><div class="kicker">${icon('bag')} Ready for the road</div><h1>Packing list</h1><p>Each list covers one family. Tick what’s packed and agree who brings shared supplies.</p></div>
+    <div class="pageTitle"><div class="kicker">${icon('bag')} Ready for the road</div><h1>Packing list</h1><p>Tick items on ${h(familyName(acc.family))}’s list. Select ${h(familyName(3-acc.family))} to see what they’ve packed.</p></div>
     <div class="houseTabs" role="group" aria-label="Choose a family list">${[1,2].map(f=>`<button class="card household" data-fam="${f}" aria-pressed="${selected===f}"><span class="familyrow">${icon('people')}<b>${h(familyName(f))}</b><small>${acc.family===f?'You':'View only'}</small></span><div data-progress="${f}"></div></button>`).join('')}</div>
     ${mine?'':`<div class="readonly">${icon('lock')} Viewing ${h(familyName(selected))}’s progress. <button data-fam="${acc.family}" class="linkish">Edit my list</button></div>`}
     <div class="filterrow"><div role="group" aria-label="Item type" class="filters">${['all','mandatory','optional'].map((m,i)=>`<button data-mode="${m}" aria-pressed="${m===mode}">${['All','Mandatory','Optional'][i]}</button>`).join('')}</div>
@@ -287,7 +290,7 @@ function account(){
   $('dialogBody').innerHTML=`<div class="kicker">${icon('people')} Your sign-in</div><h2 id="dialogTitle">${h(familyName(acc.family))}</h2>
     <div class="connection">${icon('cloud')}<b id="syncText">${h(status)}</b><button class="linkish" id="retry">Sync now</button></div>
     <p>Both families can see the lists. Only someone with this family’s invitation can change your items.</p>
-    <p>Share this link only within ${h(familyName(acc.family))}’s family. The other family has its own invitation.</p>
+    <p>Share this link only within ${h(familyName(acc.family))}’s family. ${h(familyName(3-acc.family))}’s family has its own invitation.</p>
     <button id="copy" class="primary">${icon('share')} Copy my private link</button>
     <div id="fallback"></div><button id="exit" class="textOnly">Sign out</button>`;
   $('dialog').showModal();
@@ -313,5 +316,5 @@ function launch(){
 }
 addEventListener('hashchange',launch);
 launch();
-if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 

@@ -71,6 +71,8 @@ nav a:hover,nav a[aria-current]{background:var(--ice);color:var(--accent)}
 .hero h1{font-size:clamp(2.4rem,4.35vw,3.5rem);line-height:1.03;letter-spacing:-.032em;margin:12px 0 21px}
 .heroDate{font-size:.95rem;font-weight:bold;color:#ffe0ac}
 .meta{gap:10px;font-size:.94rem}
+.tripParty{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tripParty strong{font-size:1.04rem;letter-spacing:-.01em}
 .meta i{display:inline-block;width:4px;height:4px;background:#ffdea9;border-radius:50%}
 .days{display:grid;grid-template-columns:repeat(6,1fr);margin:22px 0;gap:11px}
 .day{padding:14px 16px;display:flex;flex-direction:column;gap:3px;border-radius:15px;text-align:left;background:white;border:1px solid var(--hair);min-width:0}
@@ -253,6 +255,13 @@ dialog .primary{margin-top:7px}
   .scenery{position:relative;inset:auto;min-height:224px;height:calc(100svh - 440px);max-height:47svh;margin-bottom:-29px;background:linear-gradient(180deg,#0e2e4a77,transparent 45%),url('./lake.svg') 83% 50%/cover no-repeat,#20576a}
   .signin h1{font-size:2rem}
   dialog{padding:26px}
+}
+@media(max-width:470px){
+  .tripParty{align-items:flex-start;flex-direction:column;gap:3px}
+  .tripParty strong{font-size:.98rem}
+  .tripCounts{padding-left:24px}
+  .tripCounts i:first-child{display:none}
+  .hero h1{margin-bottom:8px}
 }
 @media(max-width:390px){
   .wrap,.navwrap{width:calc(100% - 22px)}
