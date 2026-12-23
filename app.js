@@ -43,6 +43,7 @@ function save(k,value,session=false){
   catch{temp=true;if(value==null)delete mem[k];else mem[k]=value}
 }
 function msg(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
+function familyName(id){return trip.families?.[id] || (id===acc.family?'My family':'Other family')}
 function unpack(s){return Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))}
 const enc=new TextEncoder(),dec=new TextDecoder();
 async function openBox(key,s){
@@ -80,7 +81,8 @@ async function signIn(raw,remember){
     $('gate').hidden=true;$('inside').hidden=false;
     const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date());
     activeDay=Math.max(0,trip.days.findIndex(day=>day.iso===date));
-    $('who').textContent='Family '+selected;
+    $('who').textContent=familyName(selected);
+    $('account').setAttribute('aria-label',familyName(selected)+', sync and sign out');
     switchPage();setStatus('Connecting');flush();
     clearInterval(interval);interval=setInterval(()=>{if(!document.hidden)flush()},8500);
   }catch(e){
@@ -95,6 +97,7 @@ function logOut(){
   save(storeKey,null);save(storeKey,null,true);
   $('dialog').close();$('dialogBody').replaceChildren();$('view').replaceChildren();
   $('gate').hidden=false;$('inside').hidden=true;$('remember').checked=false;
+  $('who').textContent='';$('account').setAttribute('aria-label','Family, sync and sign out');
   $('connection').hidden=true;history.replaceState(null,'',location.pathname);window.scrollTo(0,0);
 }
 $('login').onsubmit=e=>{e.preventDefault();signIn($('code').value,$('remember').checked)};
@@ -155,7 +158,7 @@ function stats(f){
 }
 function progress(f){
   const [yes,total,opt,count]=stats(f);
-  return '<div class="stats"><strong>'+yes+' / '+total+' mandatory</strong><span>'+opt+' / '+count+' optional</span></div><progress value="'+yes+'" max="'+total+'" aria-label="Family '+f+' mandatory items"></progress>';
+  return '<div class="stats"><strong>'+yes+' / '+total+' mandatory</strong><span>'+opt+' / '+count+' optional</span></div><progress value="'+yes+'" max="'+total+'" aria-label="'+h(familyName(f))+' mandatory items"></progress>';
 }
 function refresh(){
   if(!acc)return;
@@ -183,7 +186,7 @@ function sideCard(){
   return `<aside>
     <section class="card side">
       <div class="topline">${icon('bag')}<h3>Packing progress</h3></div>
-      ${[acc.family,3-acc.family].map(f=>`<div class="familyrow"><b>Family ${f}</b>${f===acc.family?'<small>You</small>':''}</div><div data-progress="${f}"></div>`).join('')}
+      ${[acc.family,3-acc.family].map(f=>`<div class="familyrow"><b>${h(familyName(f))}</b>${f===acc.family?'<small>You</small>':''}</div><div data-progress="${f}"></div>`).join('')}
       <a href="#packing" class="primary">Open packing list</a>
     </section>
     <section class="note"><div class="topline">${icon('spark')}<h3>${h(trip.days[activeDay].tip)}</h3></div><p>${h(trip.days[activeDay].more)}</p></section>
@@ -227,8 +230,8 @@ function renderPacking(){
   const mine=selected===acc.family;
   $('view').innerHTML=`
     <div class="pageTitle"><div class="kicker">${icon('bag')} Ready for the road</div><h1>Packing list</h1><p>Each list covers one family. Tick what’s packed and agree who brings shared supplies.</p></div>
-    <div class="houseTabs" role="group" aria-label="Choose a family list">${[1,2].map(f=>`<button class="card household" data-fam="${f}" aria-pressed="${selected===f}"><span class="familyrow">${icon('people')}<b>Family ${f}</b><small>${acc.family===f?'You':'View only'}</small></span><div data-progress="${f}"></div></button>`).join('')}</div>
-    ${mine?'':`<div class="readonly">${icon('lock')} Viewing Family ${selected}’s progress. <button data-fam="${acc.family}" class="linkish">Edit my list</button></div>`}
+    <div class="houseTabs" role="group" aria-label="Choose a family list">${[1,2].map(f=>`<button class="card household" data-fam="${f}" aria-pressed="${selected===f}"><span class="familyrow">${icon('people')}<b>${h(familyName(f))}</b><small>${acc.family===f?'You':'View only'}</small></span><div data-progress="${f}"></div></button>`).join('')}</div>
+    ${mine?'':`<div class="readonly">${icon('lock')} Viewing ${h(familyName(selected))}’s progress. <button data-fam="${acc.family}" class="linkish">Edit my list</button></div>`}
     <div class="filterrow"><div role="group" aria-label="Item type" class="filters">${['all','mandatory','optional'].map((m,i)=>`<button data-mode="${m}" aria-pressed="${m===mode}">${['All','Mandatory','Optional'][i]}</button>`).join('')}</div>
       <label class="remember"><input id="outstanding" type="checkbox" ${outstanding?'checked':''}>Hide packed</label></div>
     <div id="completed" class="card done" hidden>${icon('check')} Everything in this view is packed.</div>
@@ -281,10 +284,10 @@ $('view').addEventListener('change',e=>{
 });
 function account(){
   if(!acc)return;
-  $('dialogBody').innerHTML=`<div class="kicker">${icon('people')} Your sign-in</div><h2 id="dialogTitle">Family ${acc.family}</h2>
+  $('dialogBody').innerHTML=`<div class="kicker">${icon('people')} Your sign-in</div><h2 id="dialogTitle">${h(familyName(acc.family))}</h2>
     <div class="connection">${icon('cloud')}<b id="syncText">${h(status)}</b><button class="linkish" id="retry">Sync now</button></div>
     <p>Both families can see the lists. Only someone with this family’s invitation can change your items.</p>
-    <p>Share this link only within Family ${acc.family}. The other family has its own invitation.</p>
+    <p>Share this link only within ${h(familyName(acc.family))}’s family. The other family has its own invitation.</p>
     <button id="copy" class="primary">${icon('share')} Copy my private link</button>
     <div id="fallback"></div><button id="exit" class="textOnly">Sign out</button>`;
   $('dialog').showModal();
