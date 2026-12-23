@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#103f40">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://winter-miles-packing-xq47.quirkydormouse1.chatgpt.site; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Winter Miles · Family trip</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" as="image" href="./lake.svg">
+  <link rel="preload" href="./fonts/Fraunces_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main id="gate">
+    <div class="scenery" aria-hidden="true"></div>
+    <div class="brand"><img src="./mark.svg" width="40" height="40" alt="">Winter Miles</div>
+    <section class="signin">
+      <div class="kicker"><span data-icon="key"></span> Family sign-in</div>
+      <h1>Welcome aboard</h1>
+      <p>Use your family code to open the trip plan and check off your packing list together.</p>
+      <form id="login">
+        <label for="code">Family code</label>
+        <div class="input-wrap">
+          <input id="code" type="password" maxlength="70" minlength="20" required spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="Enter your code">
+          <button type="button" class="icon" id="reveal" aria-label="Show code"><span data-icon="eye"></span></button>
+        </div>
+        <p role="alert" id="error" hidden></p>
+        <label class="remember"><input type="checkbox" id="remember"> Stay signed in on this device</label>
+        <button id="submit" class="primary" type="submit"><span data-icon="key"></span> Open our trip</button>
+      </form>
+      <details class="help"><summary>Where do I find my code?</summary><p>Open the invitation PDF from your trip organiser. Tap the private link, scan its QR code or paste the 20 characters here. Each family has a different invitation.</p></details>
+      <noscript>To unlock the itinerary, enable JavaScript in your browser.</noscript>
+    </section>
+  </main>
+  <div id="inside" hidden>
+    <header>
+      <div class="navwrap">
+        <a class="brand" href="#plan" aria-label="Winter Miles, trip plan"><img src="./mark.svg" width="38" height="38" alt="">Winter Miles</a>
+        <nav aria-label="Trip sections">
+          <a href="#plan" data-tab="plan"><span data-icon="calendar"></span>Trip plan</a>
+          <a href="#packing" data-tab="packing"><span data-icon="bag"></span>Packing</a>
+          <a href="#park" data-tab="park"><span data-icon="home"></span>Park info</a>
+        </nav>
+        <button id="account" class="profile" aria-label="Family, sync and sign out"><span data-icon="people"></span><span id="who"></span><span class="dot"></span></button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="connection" role="status" hidden></div>
+      <div id="view"></div>
+      <footer><span>Winter Miles</span><button class="linkish" id="statusButton"><span data-icon="cloud"></span><span id="status">Connecting</span></button></footer>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogTitle"><button type="button" id="close" class="icon" aria-label="Close dialog"><span data-icon="x"></span></button><div id="dialogBody"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
