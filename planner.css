@@ -277,3 +277,131 @@ dialog .primary{margin-top:7px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+/* The day strip and the ledger share the same amounts. */
+.dayHeader{margin-bottom:15px;padding-bottom:0;border-bottom:0}
+.dayprice,.billboard,.costline,.yourcost,.adjusted,.roomrate{font-variant-numeric:tabular-nums}
+.dayprice{display:flex;align-items:center;gap:26px;padding:13px 17px;border-radius:14px;background:#edf5f1;color:var(--teal)}
+.dayprice:hover{background:#e2f0e9}
+.dayprice div,.billboard div{display:grid;gap:1px}
+.dayprice small,.yourcost small,.billboard small{font-weight:bold;font-size:.81rem}
+.dayprice strong{font-size:1.13rem;letter-spacing:-.03em}
+.dayprice b,.arrival{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:.91rem}
+.dayprice b svg{width:17px}
+.pricehint{font-size:.84rem;margin:8px 0 23px;color:var(--dusk)}
+.arrival{padding:10px 0 19px;font-weight:bold}
+.rates{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.eventnote,.rate{display:inline-flex;align-items:center;font-size:.86rem;color:var(--teal);font-weight:bold;gap:5px;font-variant-numeric:tabular-nums;line-height:1.25}
+.rate{padding:5px 9px;border-radius:7px;background:#f1f5f3;letter-spacing:-.015em}
+.rate small{font-size:.8rem;color:var(--dusk);font-weight:400;letter-spacing:0}
+.eventnote{padding:3px 4px 3px 0}
+.learn{margin-top:11px;color:var(--teal)}
+.learn summary{font-size:.93rem;display:flex;align-items:baseline;gap:9px;padding:4px 0}
+.learn summary:before,.bill summary .costline>span:first-child:before{content:'+';font-size:1.14rem;color:var(--accent);line-height:1;flex:none}
+.learn[open] summary:before,.bill[open] summary .costline>span:first-child:before{content:'−'}
+.learn p{font-size:.95rem;margin-top:4px}
+.side .learn+.learn{border-top:1px solid var(--hair);padding-top:10px}
+.checks .learn summary,.assumptions .learn summary{padding:6px 0}
+.chooser{margin-top:12px;padding:13px 15px;border:1px solid #e6ebe7;border-radius:14px;background:#f9fbfa;min-width:0}
+.chooser label,.roominput{display:block;color:var(--teal);font-size:.88rem;font-weight:bold}
+.chooser select,.roominput input{appearance:none;display:block;font:inherit;font-size:1rem;color:var(--ink);border:1px solid #b2c7bf;background:white;padding:10px 12px;border-radius:10px;width:100%;margin-top:6px;min-height:44px}
+.chooser select{background:#fff url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%2311524e' stroke-width='2'/%3E%3C/svg%3E") right 12px center no-repeat;cursor:pointer;padding-right:37px;text-overflow:ellipsis}
+.chooser select:focus-visible{outline:3px solid #d88b31;outline-offset:3px}
+.chooser p{font-size:.88rem;line-height:1.48;margin:7px 0 0}
+.budget-title{margin-bottom:20px}
+.billboard{align-items:center;background:linear-gradient(100deg,#123f45 7%,#0e404be8 46%,#0e404b38 80%),url('./lake.svg') center 53%/cover,#113d46;color:white;display:grid;grid-template-columns:max-content max-content 1fr;gap:11px 54px;padding:27px 32px;border-radius:21px;margin-bottom:22px}
+.billboard small{color:#ffdcad;font-size:.95rem}
+.billboard strong{font:700 clamp(1.7rem,3vw,2.52rem)/1.23 var(--serif);letter-spacing:-.04em}
+.billboard p{color:#e6f4f3;grid-column:1/-1;font-size:.93rem}
+.budget-main{min-width:0;display:grid;gap:18px}
+.breakdown{padding:24px 28px;min-width:0}
+.breakdown .topline h2{color:var(--ink);font-size:1.6rem}
+.breakdown>p{margin-top:6px}
+.costline{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));align-items:center;gap:9px;width:100%;padding:12px 0;border-top:1px solid #e6ebe8;font-size:.94rem}
+.costline>:not(:first-child){text-align:right;white-space:nowrap;letter-spacing:-.02em}
+.costline>span:last-child{color:var(--dusk)}
+.costkey{border-top:0;font-size:.84rem;font-weight:bold;color:var(--dusk);padding:20px 0 7px}
+.bill{border-top:1px solid var(--hair)}
+.bill summary .costline{border-top:0;padding:13px 0}
+.bill summary:hover{color:var(--accent)}
+.bill summary .costline>span:first-child{position:relative;padding-left:22px}
+.bill summary .costline>span:first-child:before{position:absolute;left:1px;top:calc(50% - .5em)}
+.costline small{display:block;color:var(--dusk);font-size:.81rem;font-weight:400}
+.bill[open] summary .costline{color:var(--teal)}
+.bill[open] .linkish{margin:4px 0 10px;padding:7px 0;gap:5px}
+.bill[open] .linkish svg{width:17px}
+.bill>.costline{font-size:.9rem;color:var(--dusk);padding:8px 0}
+.total{font-weight:bold;font-size:1.06rem;border-top:2px solid #aecdc2;color:var(--teal);padding:16px 0 0}
+.total span:last-child{color:var(--teal)}
+.adjusted,.roomrate{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 16px}
+.adjusted{margin:17px 0 12px;font-weight:bold}
+.options .chooser{padding:15px 0;border:0;border-radius:0;background:none;margin:0}
+.options .chooser+.chooser{border-top:1px solid var(--hair)}
+.options .chooser label{font-size:1rem}
+#resetOptions{padding:9px 0}
+.roomrate{margin-top:14px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.roomrate strong{font-size:1.19rem}
+.roominput{margin-top:12px}
+.stay>small{display:block;margin:7px 0;color:var(--dusk)}
+.yourcost{background:var(--ice);color:var(--teal);padding:12px 15px;margin:17px 0;border-radius:13px}
+.yourcost strong{display:block;font-size:1.28rem;letter-spacing:-.035em}
+#toast{max-width:calc(100vw - 24px);width:max-content;text-align:center;pointer-events:none}
+@media(min-width:691px) and (max-width:890px){.navwrap nav{gap:3px}.navwrap nav a{padding:10px 8px;font-size:.89rem}.navwrap nav a svg{display:none}.navwrap .brand{font-size:1.15rem}}
+@media(max-width:950px){.breakdown{padding:21px 17px}.dayprice{gap:16px}.billboard{grid-template-columns:auto auto;gap:12px 18px}.budget-main{gap:14px}.dayprice b svg:first-child{display:none}}
+@media(max-width:820px){.budget-layout aside{grid-template-columns:1fr}.budget-layout{display:flex;flex-direction:column;align-items:stretch}.budget-layout .budget-main,.budget-layout aside{display:contents}.budget-layout .stay{order:-1}.budget-layout .stay>p:last-of-type,.budget-layout .stay .chip{display:none}.budget-layout .stay .yourcost{margin-bottom:0}.budget-layout .stay>p{font-size:.94rem}.budget-layout .stay .roomrate{padding:0 0 7px;margin-top:8px}}
+@media(max-width:690px){
+ .navwrap nav{grid-template-columns:repeat(4,minmax(0,1fr));padding-left:6px;padding-right:6px;gap:3px}
+ .navwrap nav a{padding:8px 1px;white-space:nowrap;font-size:.8rem}
+ .dayHeader{margin-bottom:13px}
+ .dayprice{gap:5px;display:grid;grid-template-columns:1fr 1fr auto;padding:10px 11px}
+ .dayprice small{font-size:.735rem}
+ .dayprice strong{font-size:1rem;overflow-wrap:anywhere;line-height:1.27}
+ .dayprice b{font-size:.8rem;gap:2px}
+ .dayprice b svg{width:14px}
+ .pricehint{font-size:.79rem;margin:7px 0 20px}
+ .rates{gap:5px}.rate{font-size:.82rem;padding:5px 6px}.rate small{font-size:.755rem}
+ .chooser{padding:10px}.event .chooser{margin-left:-44px;margin-top:14px;background:var(--paper);position:relative}
+ .chooser select{padding:11px 26px 11px 8px;background-position:right 7px center}
+ .event .chooser p{font-size:.85rem}
+ .billboard{border-radius:17px;margin-bottom:13px;padding:19px 16px;background-image:linear-gradient(90deg,#103944ed,#0d3945bf),url('./lake.svg');grid-template-columns:1fr 1fr;gap:9px}
+ .billboard strong{font-size:clamp(1.12rem,5.5vw,1.85rem);letter-spacing:-.04em}
+ .billboard p{font-size:.85rem}.billboard small{font-size:.85rem}
+ .breakdown .topline h2{font-size:1.38rem}.breakdown>p{font-size:.91rem}
+ .costline{grid-template-columns:1fr minmax(0,1fr) minmax(0,1fr);gap:5px;font-size:.88rem}
+ .bill summary .costline>span:first-child{padding-left:15px}
+ .bill>.costline{font-size:.84rem}
+ .costline>:not(:first-child){white-space:normal;overflow-wrap:anywhere;text-wrap:pretty}
+ .costkey,.costline small{font-size:.77rem}
+ .bill summary .costline{padding:13px 0}.total{font-size:.95rem}
+ .bill summary .costline>span:first-child{overflow-wrap:anywhere}
+ .costkey{padding-top:15px}
+ .breakdown{padding:19px 14px}
+ .bill summary .costline>span:first-child:before{font-size:1rem}
+}
+@media(max-width:410px){
+ .costline{font-size:.83rem}.bill>.costline{font-size:.8rem}.costkey{font-size:.75rem}
+ .dayprice strong{font-size:.93rem}
+ .dayprice b svg{display:none}
+ .dayprice{gap:7px;grid-template-columns:auto auto auto}
+ .bill summary .costline>span:first-child{padding-left:0;overflow-wrap:normal}
+ .bill summary .costline>span:first-child:before{display:none}
+ .bill summary small:after{content:' +';color:var(--teal);font-weight:bold}
+ .bill[open] summary small:after{content:' −'}
+}
+@media(max-width:361px){.costline{font-size:.76rem}.costline>span{overflow-wrap:anywhere}.costkey{font-size:.72rem}.dayprice strong{font-size:.85rem}.dayprice b{font-size:.73rem}}
+@media(min-width:821px) and (max-width:1030px){
+  .costline>:not(:first-child){white-space:normal;overflow-wrap:anywhere}
+  .costline.total{font-size:.92rem;grid-template-columns:1fr 1.4fr 1fr}
+  .bill summary .costline{font-size:.88rem}
+  .dayprice{gap:12px}
+  .dayprice strong{font-size:1rem}
+}
+@media(max-width:690px){
+ .costline.total{grid-template-columns:.73fr 1.55fr 1fr}
+ .billboard strong{overflow-wrap:anywhere;font-size:clamp(1.05rem,5vw,1.8rem)}
+ .billboard:has(.wideprice) strong{font-size:clamp(.97rem,4.35vw,1.7rem)}
+}
+@media(max-width:361px){
+ .costline.total{grid-template-columns:.67fr 1.46fr 1fr}
+ .navwrap nav a{font-size:.77rem}
+}

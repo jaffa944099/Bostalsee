@@ -2,6 +2,8 @@
 const SERVICE='https://winter-miles-packing-xq47.quirkydormouse1.chatgpt.site/sync';
 const $=id=>document.getElementById(id);
 const art={
+  wallet:'<rect x="3" y="6" width="18" height="15" rx="3"/><path d="M3 9V6c0-1.6 1-2.6 3-2.9L17 2v4M21 11h-5a2.5 2.5 0 0 0 0 5h5"/><circle cx="16.5" cy="13.5" r=".6"/>',
+  arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
   eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   hide:'<path d="M3 3l18 18M10 5h2c6 0 10 7 10 7l-3 4m-3 2q-2 1-4 1C6 19 2 12 2 12s1-2 4-5m3 3a3 3 0 0 0 5 5"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/>',
@@ -51,7 +53,7 @@ async function openBox(key,s){
   return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12),additionalData:enc.encode('WinterMiles-v1')},key,buf.slice(12))));
 }
 async function authorize(code){
-  const resp=await fetch('./itinerary.json?v=4',{cache:'no-cache'});
+  const resp=await fetch('./itinerary.json?v=5',{cache:'no-cache'});
   if(!resp.ok)throw Error('load');
   const data=await resp.json();
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
@@ -75,12 +77,12 @@ async function signIn(raw,remember){
     if(!window.crypto?.subtle)throw Error('https');
     [acc,trip]=await authorize(code);ticket=code;generation++;
     save(storeKey,remember?code:null); save(storeKey,code,true);
-    selected=acc.family;
+    selected=acc.family;ownRoom=null;readChoices();
     try{cache=JSON.parse(read(group+'lists')||'null')||{1:[],2:[]}}catch{cache={1:[],2:[]}}
     $('login').reset();$('code').type='password';$('reveal').innerHTML=icon('eye');$('reveal').setAttribute('aria-label','Show code');
     $('gate').hidden=true;$('inside').hidden=false;
     const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date());
-    activeDay=Math.max(0,trip.days.findIndex(day=>day.iso===date));
+    activeDay=Math.max(trip.defaultDay||0,trip.days.findIndex(day=>day.iso===date));
     $('who').textContent=familyName(selected);
     $('account').setAttribute('aria-label',familyName(selected)+', sync and sign out');
     switchPage();setStatus('Connecting');flush();
@@ -93,7 +95,7 @@ async function signIn(raw,remember){
 function logOut(){
   if(pending().length&&!confirm('Some items are still waiting to sync. Sign out and send them next time this family signs in?'))return;
   clearInterval(interval);clearTimeout(delay);generation++;flying=false;
-  acc=null;trip=null;ticket='';mode='all';outstanding=false;cache={1:[],2:[]};
+  acc=null;trip=null;ticket='';ownRoom=null;choices={};clearTimeout(toastTimer);$('toast').hidden=true;$('toast').textContent='';mode='all';outstanding=false;cache={1:[],2:[]};
   save(storeKey,null);save(storeKey,null,true);
   $('dialog').close();$('dialogBody').replaceChildren();$('view').replaceChildren();
   $('gate').hidden=false;$('inside').hidden=true;$('remember').checked=false;
@@ -182,14 +184,147 @@ function refresh(){
   $('completed').hidden=shown!==0;
 }
 
+// All amounts are integer cents per household. Only non-identifying menu keys
+// are retained between visits. A personal room amount is never sent with packing.
+let choices={},ownRoom=null;
+function readChoices(reset=false){
+  const menu=trip.budget?.choices||{};
+  let prior={};
+  if(!reset){try{prior=JSON.parse(read(group+'options5:'+acc.family)||'{}')||{}}catch{}}
+  choices=Object.fromEntries(Object.entries(menu).map(([id,c])=>
+    [id,c.options.some(([key])=>key===prior[id])?prior[id]:c.initial]));
+}
+const money=n=>'€'+(n/100).toFixed(n%100?2:0);
+function spanCost([a,b],mul=1){
+  const first=money(a*mul),last=money(b*mul);
+  return a===b?first:first+'–'+last;
+}
+function applies(item){
+  return Object.entries(item.when||{}).every(([k,v])=>Array.isArray(v)?v.includes(choices[k]):choices[k]===v);
+}
+function ledger(n=null){
+  return Object.values(trip.budget.lines).filter(line=>(n===null||line.day===n)&&applies(line));
+}
+function sumLines(lines){
+  return lines.reduce((s,l)=>[s[0]+l.value[0],s[1]+l.value[1]],[0,0]);
+}
+function familyAmount(){
+  const price=acc.room?.cost??ownRoom;
+  return price==null?'Room extra':spanCost(sumLines(ledger()).map(v=>v+price));
+}
+function costLine(label,values,extra=''){
+  return '<div class="costline '+extra+'"><span>'+h(label)+'</span><b>'+spanCost(values)+'</b><span>'+spanCost(values,2)+'</span></div>';
+}
+function notice(label,detail=''){
+  return '<span class="rate">'+h(label)+(detail?' <small>'+h(detail)+'</small>':'')+'</span>';
+}
+function costNote(ev){
+  const rows=(ev.prices||[]).map(id=>trip.budget.lines[id]).filter(applies);
+  const a=rows.length?sumLines(rows):null;
+  const desc=ev.note?'<span class="eventnote">'+h(ev.note)+'</span>':'';
+  return a||desc?'<div class="rates">'+desc+(a?notice(spanCost(a),'per family')+notice(spanCost(a,2),'all six'):'')+'</div>':'';
+}
+function priceChoice(id){
+  const config=trip.budget.choices[id];
+  const info='help-'+id;
+  return '<div class="chooser"><label for="choice-'+id+'">'+h(config.label)+'</label>'+
+    '<select aria-describedby="'+info+'" id="choice-'+id+'" data-choice="'+id+'">'+
+    config.options.map(([k,label])=>'<option value="'+h(k)+'"'+(choices[id]===k?' selected':'')+'>'+h(label)+'</option>').join('')+
+    '</select><p id="'+info+'">'+h(config.help)+'</p></div>';
+}
+function showMore(m){
+  if(!m)return '';
+  return '<details class="learn"><summary>'+h(m.title)+'</summary><p>'+h(m.desc)+'</p>'+
+    (m.links?.length?'<div class="links">'+m.links.map(l=>link(l)).join('')+'</div>':'')+'</details>';
+}
+function showEvent(ev){
+  if(ev.skip&&choices[ev.control]==='no')ev={...ev,name:ev.skip[0],desc:ev.skip[1],note:'Free'};
+  return '<li><time>'+h(ev.time)+'</time><div class="pict">'+icon(ev.icon)+'</div><div class="event"><h3>'+
+    h(ev.name)+'</h3><p>'+h(ev.desc)+'</p>'+costNote(ev)+(ev.control?priceChoice(ev.control):'')+
+    (ev.links.length?'<div class="links">'+ev.links.map(l=>link(l)).join('')+'</div>':'')+showMore(ev.more)+'</div></li>';
+}
+function dayPrice(){
+  if(!activeDay)return '<a class="arrival" href="#budget">'+icon('wallet')+' View the remaining budget</a>';
+  const total=sumLines(ledger(activeDay));
+  return '<a href="#budget" class="dayprice"><div><small>Per family</small><strong>'+spanCost(total)+'</strong></div>'+
+    '<div><small>All six</small><strong>'+spanCost(total,2)+'</strong></div><b>'+icon('wallet')+' Budget '+icon('arrow')+'</b></a>'+
+    '<div class="pricehint">Estimates include meals'+(ledger(activeDay).some(x=>x.kind==='ev')?' and driving':'')+
+    (activeDay===4?'. Rooms are separate.':'.')+(Object.values(trip.days[activeDay].events).some(ev=>ev.control)?' Choose options below.':'')+'</div>';
+}
+function actions(){
+  const entries=(trip.checks||[]).filter((_,idx)=>activeDay<3||activeDay===3&&idx!==1||idx===2);
+  if(activeDay>4||!entries.length)return '';
+  return '<section class="card side checks"><div class="topline">'+icon('list')+'<h3>'+(activeDay===4?'Before arrival':'Before Monday')+'</h3></div>'+
+    entries.filter(([ic])=>ic!=='bowl'||choices.lane!=='no').map(([,title,desc,action],i)=>'<details class="learn"'+(i===0?' open':'')+'><summary>'+h(title)+'</summary><p>'+h(desc)+'</p>'+
+    (action?link(action):'<a class="chip" href="#packing">Open list</a>')+'</details>').join('')+'</section>';
+}
+function stayPrice(){
+  const details=acc.room?'<p>'+h(acc.room.note)+'</p>':
+    '<p>Your room rate and breakfast are unconfirmed here. Check your own booking and reserve breakfast. Add your total with tax to see your full estimate.</p>'+
+    '<label class="roominput">Room with tax (€)<input id="myRoom" type="number" step="0.01" min="0" max="9999" placeholder="Enter amount" inputmode="decimal" value="'+(ownRoom==null?'':(ownRoom/100).toFixed(2))+'"></label><small>Only for this visit. The amount clears on reload or sign-out.</small>';
+  return '<section class="card side stay"><div class="topline">'+icon('home')+'<h3>'+h(familyName(acc.family))+' · '+h(trip.days[4].night)+'</h3></div>'+
+    (acc.room?'<div class="roomrate"><span>One night with tax</span><strong>'+money(acc.room.cost)+'</strong></div>':'')+details+
+    '<div class="yourcost"><small>Your family with room</small><strong id="ownTotal" aria-live="polite">'+familyAmount()+'</strong></div>'+
+    '<p>'+h(trip.days[4].stop)+'</p>'+link(trip.days[4].stopLink)+link(trip.checks[2][3])+'</section>';
+}
+function renderBudget(){
+  const b=trip.budget,lines=ledger(),all=sumLines(lines);
+  const heads='<div class="costline costkey"><span>Estimate</span><span>Per family</span><span>All six</span></div>';
+  $('view').innerHTML='<div class="pageTitle budget-title"><div class="kicker">'+icon('wallet')+' '+h(b.title)+'</div>'+
+    '<h1>Trip budget</h1><p>Two adults and one child per family. One car per family. Split shared activities evenly.</p></div>'+
+    '<section class="billboard" aria-label="Estimated costs without rooms"><div><small>Per family</small><strong id="famPrice" class="'+(all[0]%100?'wideprice':'')+'">'+spanCost(all)+'</strong></div><div><small>All six</small><strong id="groupPrice">'+spanCost(all,2)+'</strong></div>'+
+    '<p>Meals, activities, parking and charging. Room costs are separate.</p></section>'+
+    '<div class="columns budget-layout"><div class="budget-main">'+
+    '<section class="card breakdown"><div class="topline">'+icon('calendar')+'<h2>Daily costs</h2></div><p>Open a day to see each amount.</p>'+heads+
+    trip.days.slice(1).map((d,j)=>{
+      const rows=ledger(j+1),total=sumLines(rows);
+      return '<details class="bill" data-bill="'+(j+1)+'"><summary><div class="costline"><span><small>'+h(d.dow)+' '+d.num+' '+h(d.abbr)+'</small>'+h(d.place)+'</span><b>'+spanCost(total)+'</b><span>'+spanCost(total,2)+'</span></div></summary>'+
+        rows.map(l=>costLine(l.label,l.value)).join('')+'<button class="linkish" data-jump="'+(j+1)+'">See '+h(d.dow)+'’s plan '+icon('arrow')+'</button></details>';
+    }).join('')+costLine('Total',all,'total')+'</section>'+
+    '<section class="card breakdown"><div class="topline">'+icon('list')+'<h2>What it covers</h2></div>'+heads+
+    Object.entries(b.labels).map(([id,label])=>{
+      const items=lines.filter(x=>x.kind===id);return items.length?costLine(label,sumLines(items)):'';
+    }).join('')+'</section>'+
+    '<section class="card breakdown options"><div class="topline">'+icon('gear')+'<h2>Compare options</h2></div>'+
+    '<p>Selections adjust this family’s view on this device. They do not book anything or change the other family’s plan.</p>'+
+    Object.keys(b.choices).map(priceChoice).join('')+
+    '<div class="adjusted"><span>Per family, before room</span><b>'+spanCost(all)+'</b></div>'+
+    '<button class="linkish" id="resetOptions">Restore suggested plan</button></section></div>'+
+    '<aside>'+stayPrice()+
+    '<section class="card side assumptions"><div class="topline">'+icon('list')+'<h3>How we estimated</h3></div>'+
+    b.foot.map(([,title,desc])=>showMore({title,desc})).join('')+'</section>'+
+    '<section class="card side"><div class="topline">'+icon('map')+'<h3>Check prices</h3></div>'+b.sources.map(l=>link(l)).join('')+'</section></aside></div>';
+}
+function changeOptions(input,reset=false){
+  const rect=input.getBoundingClientRect();
+  const expanded=[...document.querySelectorAll('#view details[open]')].map(e=>e.dataset.bill||e.querySelector('summary').textContent);
+  if(reset)readChoices(true);else choices[input.dataset.choice]=input.value;
+  save(group+'options5:'+acc.family,JSON.stringify(choices));
+  if(page==='plan')renderPlan();else renderBudget();
+  document.querySelectorAll('#view details').forEach(e=>{e.open=expanded.includes(e.dataset.bill||e.querySelector('summary').textContent)});
+  const replacement=$(input.id);
+  if(replacement){
+    replacement.focus({preventScroll:true});
+    window.scrollBy(0,replacement.getBoundingClientRect().top-rect.top);
+  }
+  msg((reset?'Suggested plan restored · ':'')+spanCost(sumLines(ledger(page==='plan'?activeDay:null)))+' per family before room');
+}
+$('view').addEventListener('input',e=>{
+  if(e.target.id!=='myRoom')return;
+  const inp=e.target;
+  ownRoom=inp.validity.valid&&inp.value!==''?Math.round(inp.valueAsNumber*100):null;
+  $('ownTotal').textContent=familyAmount();
+});
+
 function sideCard(){
   return `<aside>
+    <section class="note"><div class="topline">${icon('spark')}<h3>${h(trip.days[activeDay].tip)}</h3></div><p>${h(trip.days[activeDay].more)}</p></section>
+    ${actions()}
     <section class="card side">
       <div class="topline">${icon('bag')}<h3>Packing progress</h3></div>
       ${[acc.family,3-acc.family].map(f=>`<div class="familyrow"><b>${h(familyName(f))}</b>${f===acc.family?'<small>You</small>':''}</div><div data-progress="${f}"></div>`).join('')}
       <a href="#packing" class="primary">Open packing list</a>
     </section>
-    <section class="note"><div class="topline">${icon('spark')}<h3>${h(trip.days[activeDay].tip)}</h3></div><p>${h(trip.days[activeDay].more)}</p></section>
     <section class="card side"><div class="topline">${icon('home')}<h3>${activeDay===5?'Journey ends':'Tonight'}</h3></div>
       <p>${h(trip.days[activeDay].stop)}</p>
       ${activeDay<4?link(['Park map',trip.map])+link(['My booking',trip.booking]):trip.days[activeDay].stopLink?link(trip.days[activeDay].stopLink):''}</section></aside>`
@@ -215,12 +350,8 @@ function renderPlan(){
         <p>${h(d.sub)}</p></div>
         <a class="route" href="${h(d.route)}" target="_blank" rel="noopener noreferrer">${icon('map')}${[1,3].includes(activeDay)?'Walk':'Route'}</a>
       </div>
-      <ol class="timeline">${d.events.map(event=>`<li>
-        <time>${event.time}</time>
-        <div class="pict">${icon(event.icon)}</div>
-        <div class="event"><h3>${h(event.name)}</h3><p>${h(event.desc)}</p>
-          ${event.links.length?`<div class="links">${event.links.map(l=>link(l)).join('')}</div>`:''}</div></li>`).join('')}
-      </ol>
+      ${trip.budget?dayPrice():''}
+      <ol class="timeline">${d.events.filter(applies).map(showEvent).join('')}</ol>
       <div class="dayControls">
         ${activeDay?`<button class="chip" data-day="${activeDay-1}" data-move="true">Previous day</button>`:'<span></span>'}
         ${activeDay<5?`<button class="chip" data-day="${activeDay+1}" data-move="true">Next day · ${h(trip.days[activeDay+1].place)}</button>`:''}
@@ -262,14 +393,16 @@ function renderPark(){
 }
 function switchPage(){
   if(!acc)return;
-  page=location.hash==='#packing'?'packing':location.hash==='#park'?'park':'plan';
+  page=location.hash==='#budget'&&trip.budget?'budget':location.hash==='#packing'?'packing':location.hash==='#park'?'park':'plan';
   document.querySelectorAll('nav a').forEach(el=>{if(el.dataset.tab===page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
-  if(page==='plan')renderPlan();else if(page==='packing')renderPacking();else renderPark();
+  if(page==='plan')renderPlan();else if(page==='budget')renderBudget();else if(page==='packing')renderPacking();else renderPark();
   window.scrollTo(0,0);
 }
 $('view').addEventListener('click',event=>{
   const btn=event.target.closest('button');
   if(!btn)return;
+  if(btn.id==='resetOptions'){changeOptions(btn,true);return}
+  if(btn.dataset.jump){activeDay=+btn.dataset.jump;location.hash='#plan';return}
   const {day,mode:filter,fam,move}=btn.dataset;
   if(day!=null){
     activeDay=+day; renderPlan();
@@ -281,6 +414,7 @@ $('view').addEventListener('click',event=>{
   if(fam){selected=+fam;renderPacking();document.querySelector('[data-fam][aria-pressed="true"]').focus({preventScroll:true})}
 });
 $('view').addEventListener('change',e=>{
+  if(e.target.dataset.choice){changeOptions(e.target);return}
   if(e.target.id==='outstanding'){outstanding=e.target.checked;refresh();return}
   const label=e.target.closest('[data-item]');
   if(label&&selected===acc.family)tick(+label.dataset.item,e.target.checked);

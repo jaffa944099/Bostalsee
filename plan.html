@@ -9,10 +9,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://winter-miles-packing-xq47.quirkydormouse1.chatgpt.site; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Winter Miles · Family trip</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./planner.css?v=4">
+  <link rel="stylesheet" href="./planner.css?v=5">
   <link rel="preload" as="image" href="./lake.svg">
   <link rel="preload" href="./fonts/Fraunces_700Bold.woff" as="font" type="font/woff" crossorigin>
-  <script src="./planner.js?v=4" defer></script>
+  <script src="./planner.js?v=5" defer></script>
 </head>
 <body>
   <main id="gate">
@@ -21,7 +21,7 @@
     <section class="signin">
       <div class="kicker"><span data-icon="key"></span> Family sign-in</div>
       <h1>Welcome aboard</h1>
-      <p>Use your family code to open the trip plan and check off your packing list together.</p>
+      <p>Use your family code to see the itinerary, compare costs and check off your packing list together.</p>
       <form id="login">
         <label for="code">Family code</label>
         <div class="input-wrap">
@@ -42,6 +42,7 @@
         <a class="brand" href="#plan" aria-label="Winter Miles, trip plan"><img src="./mark.svg" width="38" height="38" alt="">Winter Miles</a>
         <nav aria-label="Trip sections">
           <a href="#plan" data-tab="plan"><span data-icon="calendar"></span>Trip plan</a>
+          <a href="#budget" data-tab="budget"><span data-icon="wallet"></span>Budget</a>
           <a href="#packing" data-tab="packing"><span data-icon="bag"></span>Packing</a>
           <a href="#park" data-tab="park"><span data-icon="home"></span>Park info</a>
         </nav>
